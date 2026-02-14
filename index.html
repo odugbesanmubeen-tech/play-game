@@ -14,11 +14,8 @@
         margin-top: 20px;
       }
 
-      #upload {
-        margin: 20px;
-      }
-
-      input {
+      input,
+      select {
         padding: 8px;
         margin: 5px;
         width: 200px;
@@ -47,12 +44,37 @@
         width: 220px;
         border-radius: 10px;
       }
+
+      #register,
+      #upload {
+        margin-top: 30px;
+      }
     </style>
   </head>
+
   <body>
     <h1>🎮 GameVault</h1>
     <p>Download and play browser games</p>
 
+    <!-- REGISTER SECTION -->
+    <div id="register">
+      <h2>Register</h2>
+      <input type="text" id="regName" placeholder="Full Name" />
+      <input type="number" id="regAge" placeholder="Age" />
+
+      <select id="regSex">
+        <option value="">Select Sex</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <input type="email" id="regEmail" placeholder="Email" />
+      <br />
+      <button onclick="registerUser()">Register</button>
+    </div>
+
+    <!-- ADD GAME SECTION -->
     <div id="upload">
       <h2>Add Your Game</h2>
       <input type="text" id="name" placeholder="Game Name" />
@@ -65,6 +87,50 @@
     <div id="games"></div>
 
     <script>
+      // ================= USERS =================
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      function saveUsers() {
+        localStorage.setItem("users", JSON.stringify(users));
+      }
+
+      function registerUser() {
+        let name = document.getElementById("regName").value.trim();
+        let age = document.getElementById("regAge").value.trim();
+        let sex = document.getElementById("regSex").value;
+        let email = document.getElementById("regEmail").value.trim();
+
+        if (!name || !age || !sex || !email) {
+          alert("Please fill in all fields.");
+          return;
+        }
+
+        if (age < 13) {
+          alert("You must be at least 13 years old.");
+          return;
+        }
+
+        let emailExists = users.some((user) => user.email === email);
+        if (emailExists) {
+          alert("Email already registered.");
+          return;
+        }
+
+        users.push({ name, age, sex, email });
+        saveUsers();
+
+        alert("Registration successful!");
+
+        // Clear fields
+        document.getElementById("regName").value = "";
+        document.getElementById("regAge").value = "";
+        document.getElementById("regSex").value = "";
+        document.getElementById("regEmail").value = "";
+      }
+
+      // ================= GAMES =================
+
       let games = JSON.parse(localStorage.getItem("games")) || [
         { name: "Example Dungeon Game", link: "https://example.com" },
       ];
@@ -82,30 +148,37 @@
           card.className = "card";
 
           card.innerHTML = `
-            <h3>${game.name}</h3>
-            <a href="${game.link}" target="_blank">
-                <button>▶ Play</button>
-            </a>
-            <a href="${game.link}" download>
-                <button>⬇ Download</button>
-            </a>
-            <br>
-            <button onclick="removeGame(${index})">❌ Remove</button>
-        `;
+        <h3>${game.name}</h3>
+        <a href="${game.link}" target="_blank">
+            <button>▶ Play</button>
+        </a>
+        <a href="${game.link}" download>
+            <button>⬇ Download</button>
+        </a>
+        <br>
+        <button onclick="removeGame(${index})">❌ Remove</button>
+      `;
 
           container.appendChild(card);
         });
       }
 
       function addGame() {
-        let name = document.getElementById("name").value;
-        let link = document.getElementById("link").value;
+        let name = document.getElementById("name").value.trim();
+        let link = document.getElementById("link").value.trim();
 
-        if (name && link) {
-          games.push({ name, link });
-          saveGames();
-          renderGames();
+        if (!name || !link) {
+          alert("Please enter both game name and link.");
+          return;
         }
+
+        games.push({ name, link });
+        saveGames();
+        renderGames();
+
+        // Clear fields
+        document.getElementById("name").value = "";
+        document.getElementById("link").value = "";
       }
 
       function removeGame(index) {
